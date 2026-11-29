@@ -12,6 +12,9 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_tavily import TavilySearch
 
 app = FastAPI(title="TravelMate AI")
+@app.get("/trip-planner.html")
+async def trip_planner():
+    return FileResponse(BASE_DIR / "html" / "trip-planner.html")
 
 BASE_DIR = Path(__file__).resolve().parent
 
