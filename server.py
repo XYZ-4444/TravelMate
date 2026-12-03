@@ -143,9 +143,12 @@ def chat(request: ChatRequest):
             "content": request.message
         })
 
-        result = model.invoke(messages)
+        result = agent.invoke(
+            {"messages": messages},
+            config={"recursion_limit": 16}
+        )
 
-        reply = result.text
+        reply = result["messages"][-1].text
 
         return {"reply": reply}
 
