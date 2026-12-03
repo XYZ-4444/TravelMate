@@ -25,12 +25,16 @@ if not os.getenv("GOOGLE_API_KEY"):
 if not os.getenv("TAVILY_API_KEY"):
     raise RuntimeError("Tavily API key is missing")
 
+
 # Initialize Google Gemini
 model = ChatGoogleGenerativeAI(
     model="gemini-3.5-flash-lite",
+    api_key=os.environ["GOOGLE_API_KEY"],
+    vertexai=False,
     timeout=60,
     max_retries=1
 )
+
 
 # Web search tool
 search_tool = TavilySearch(
@@ -139,21 +143,33 @@ def chat(request: ChatRequest):
             "content": request.message
         })
 
-        result = agent.invoke(
-            {"messages": messages},
-            config={"recursion_limit": 16}
-        )
+        result = model.invoke(messages)
 
-        reply = result["messages"][-1].text
+        reply = result.text
 
         return {"reply": reply}
 
+    
     except Exception as error:
-        print(type(error).__name__)
+        print(
+            f"ERROR TYPE: {type(error).__name__}",
+            flush=True
+        )
+
+        message = str(error)
+
+        for key in ("GOOGLE_API_KEY", "GEMINI_API_KEY", "TAVILY_API_KEY"):
+            secret = os.getenv(key)
+            if secret:
+                message = message.replace(secret, "[REDACTED]")
+
+        print(f"ERROR DETAILS: {message}", flush=True)
+
         raise HTTPException(
             status_code=502,
             detail="TravelMate could not generate a response."
         )
+
 
 
 # Serve existing frontend assets
